@@ -1,0 +1,766 @@
+/* ==========================================================================
+   DXP Gallery — 100% Screenshot-Matched Liquid Glass Design System
+   Owner: Ashen Fernando
+   Outer Backdrop: #60525e · Top Blush-Mauve: #b596a5 -> #8c6579 · Base: #110f13
+   ========================================================================== */
+
+:root {
+  --backdrop-mauve: #60525e;
+  --bg-obsidian: #110f13;
+  --bg-charcoal: #141116;
+  --bg-blush-top: #b898a8;
+  --bg-blush-mid: #9a7086;
+  --bg-blush-deep: #6b495f;
+  --accent-pink: #f4b6d4;
+  --accent-magenta: #c468ac;
+  --accent-violet: #8b4a96;
+  --accent-peach: #f2be98;
+  --accent-yellow: #f6db6b;
+  --text-primary: rgba(255, 255, 255, 0.98);
+  --text-secondary: rgba(242, 236, 240, 0.68);
+  --text-muted: rgba(215, 206, 212, 0.48);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-border-bright: rgba(255, 255, 255, 0.46);
+  --glass-blur: 24px;
+  --glass-glow: 1;
+  --safe-top: env(safe-area-inset-top, 14px);
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+  --spring: cubic-bezier(0.22, 1.32, 0.36, 1);
+  --smooth: cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--backdrop-mauve);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Exact screenshot matte mauve-gray outer backdrop */
+.app-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--backdrop-mauve);
+  overflow: hidden;
+}
+
+.phone-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 440px;
+  background: var(--bg-obsidian);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 540px) {
+  .phone-shell {
+    height: min(94vh, 910px);
+    border-radius: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 32px 80px rgba(0, 0, 0, 0.48),
+      0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+}
+
+/* Right-side warm magenta/rose glow blob (Screen 3 exact vibe) */
+.ambient-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(68px);
+  opacity: calc(0.7 * var(--glass-glow));
+  will-change: transform;
+}
+
+.ambient-orb.orb-timeline {
+  width: 300px;
+  height: 360px;
+  top: 26%;
+  right: -115px;
+  background: radial-gradient(
+    circle,
+    rgba(232, 134, 186, 0.72) 0%,
+    rgba(196, 102, 128, 0.42) 48%,
+    rgba(110, 52, 118, 0.12) 78%,
+    transparent 100%
+  );
+  animation: orbBreath 12s ease-in-out infinite alternate;
+}
+
+.ambient-orb.orb-soft {
+  width: 240px;
+  height: 240px;
+  bottom: -70px;
+  left: -60px;
+  background: radial-gradient(
+    circle,
+    rgba(196, 114, 168, 0.28) 0%,
+    transparent 70%
+  );
+}
+
+@keyframes orbBreath {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-10px, 16px, 0) scale(1.06);
+  }
+}
+
+/* Scrollable Stage */
+.stage-scroll {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 0 112px;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stage-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Top Blush-Mauve Hero Zone (Screen 2 exact clone!) */
+.gallery-top-blush {
+  position: relative;
+  padding: calc(var(--safe-top) + 10px) 18px 22px;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 6%, rgba(16, 12, 18, 0.92) 0%, rgba(16, 12, 18, 0.25) 60%, transparent 100%),
+    linear-gradient(180deg, #b89aa9 0%, #a57f93 48%, #835c73 100%);
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Core Liquid Glass Primitives (Nav, Vibrant Folders, Monochrome Panels)
+   ========================================================================== */
+
+/* Standard Frosted Panel (Monochrome Gray Glassmorphism — Framer prompt) */
+.mono-glass-panel {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(220, 220, 226, 0.04) 55%,
+    rgba(160, 160, 168, 0.055) 100%
+  );
+  backdrop-filter: blur(20px) saturate(110%);
+  -webkit-backdrop-filter: blur(20px) saturate(110%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+  transition: transform 0.28s var(--spring), border-color 0.24s ease, background 0.24s ease;
+}
+
+.mono-glass-panel:active {
+  transform: scale(0.975);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Vibrant Liquid Glass Folder Card (Folders prompt: colorful gradients, depth, glossy rim) */
+.liquid-folder-card {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.32),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.56),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: transform 0.34s var(--spring), box-shadow 0.3s ease;
+}
+
+.liquid-folder-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 20px 40px rgba(227, 142, 192, 0.24),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.72);
+}
+
+.liquid-folder-card:active {
+  transform: scale(0.95);
+}
+
+.liquid-folder-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, transparent 42%, rgba(255, 255, 255, 0.08) 100%);
+}
+
+/* General Liquid Glass Container */
+.liquid-glass {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 245, 251, 0.13) 0%,
+    rgba(255, 232, 246, 0.05) 55%,
+    rgba(218, 174, 206, 0.09) 100%
+  );
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  overflow: hidden;
+  transition: transform 0.32s var(--spring), border-color 0.28s ease;
+}
+
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    200px circle at var(--mx, 50%) var(--my, 15%),
+    rgba(255, 236, 248, 0.2),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.liquid-glass:hover::before,
+.liquid-glass:active::before {
+  opacity: calc(1 * var(--glass-glow));
+}
+
+.liquid-glass-interactive {
+  cursor: pointer;
+}
+
+.liquid-glass-interactive:active {
+  transform: scale(0.965);
+}
+
+/* Circular Glass Icon Buttons (exact thin crisp white border) */
+.glass-circle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: #fff;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.26s var(--spring), background 0.24s ease;
+}
+
+.glass-circle-btn:active {
+  transform: scale(0.9);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.glass-circle-btn.dark {
+  background: rgba(26, 24, 28, 0.72);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Pill Buttons */
+.glass-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.25s var(--spring), background 0.22s ease;
+}
+
+.glass-pill-btn:active {
+  transform: scale(0.94);
+}
+
+.glass-pill-btn.primary {
+  background: linear-gradient(135deg, #f8d4e6 0%, #e49ec4 100%);
+  color: #180c17;
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 8px 22px rgba(244, 182, 212, 0.32);
+}
+
+/* Segmented Pill Control (Screen 2 exact look) */
+.segmented-pill {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.segmented-pill .seg-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  transition: transform 0.36s var(--spring);
+}
+
+.segmented-pill button {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 22px;
+  border-radius: 9999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.22s ease;
+}
+
+.segmented-pill button.active {
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Floating Bottom Navigation Bar (Exact Pastel Pink Frosted Glass Prompt)
+   Smooth rounded pill · soft lighting · subtle pink glow · layered depth
+   ========================================================================== */
+
+.bottom-nav-dock {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 8px);
+  left: 16px;
+  right: 16px;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.liquid-nav-pill {
+  pointer-events: auto;
+  position: relative;
+  flex: 1;
+  max-width: 288px;
+  height: 58px;
+  padding: 5px;
+  border-radius: 9999px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  background: linear-gradient(
+    90deg,
+    rgba(246, 206, 226, 0.34) 0%,
+    rgba(218, 178, 200, 0.18) 52%,
+    rgba(28, 22, 28, 0.42) 100%
+  );
+  backdrop-filter: blur(28px) saturate(195%);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  border: 1px solid rgba(255, 244, 250, 0.34);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.38),
+    0 0 24px rgba(244, 182, 212, 0.2),
+    inset 0 1px 1px rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 rgba(255, 214, 234, 0.18);
+  overflow: hidden;
+}
+
+.nav-lens-indicator {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 4);
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 40% 28%,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(248, 202, 226, 0.44) 55%,
+    rgba(222, 162, 198, 0.24) 100%
+  );
+  border: 1px solid rgba(255, 250, 253, 0.65);
+  box-shadow:
+    0 4px 16px rgba(244, 182, 212, 0.42),
+    inset 0 1px 2px rgba(255, 255, 255, 0.85);
+  transition: transform 0.46s var(--spring);
+  pointer-events: none;
+}
+
+.nav-item-btn {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: rgba(255, 248, 252, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.25s ease, transform 0.28s var(--spring);
+}
+
+.nav-item-btn.active {
+  color: #ffffff;
+  transform: scale(1.08);
+  filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.4));
+}
+
+.nav-item-btn:active {
+  transform: scale(0.86);
+}
+
+.nav-search-orb {
+  pointer-events: auto;
+  width: 58px;
+  height: 58px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.92);
+  background: linear-gradient(
+    145deg,
+    rgba(42, 36, 42, 0.72),
+    rgba(18, 15, 20, 0.88)
+  );
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.28s var(--spring), border-color 0.24s ease;
+}
+
+.nav-search-orb:active {
+  transform: scale(0.88);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* ==========================================================================
+   Splash Screen
+   ========================================================================== */
+
+.splash-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(244, 182, 212, 0.34), transparent 52%),
+    linear-gradient(180deg, #9f798c 0%, #161118 60%, #0f0d11 100%);
+  transition: opacity 0.6s ease, transform 0.6s var(--smooth);
+}
+
+.splash-overlay.exit {
+  opacity: 0;
+  transform: scale(1.05);
+  pointer-events: none;
+}
+
+.splash-orb-ring {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash-orb-ring svg.ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.splash-logo-glass {
+  width: 112px;
+  height: 112px;
+  border-radius: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, rgba(255, 248, 252, 0.32), rgba(244, 182, 212, 0.14));
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.35),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.72);
+  animation: splashFloat 2.8s ease-in-out infinite;
+}
+
+.splash-brand {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #fff;
+}
+
+.splash-sub {
+  margin-top: 26px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 242, 248, 0.76);
+}
+
+.splash-owner {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.splash-bar-track {
+  margin-top: 22px;
+  width: 168px;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.splash-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #f8d4e6, #ffffff, #e49ec4);
+  transition: width 0.18s linear;
+}
+
+@keyframes splashFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* ==========================================================================
+   Tabs, Cards, Media Grid, Sliders & Sheets
+   ========================================================================== */
+
+.category-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 6px 2px 12px;
+  scrollbar-width: none;
+}
+
+.category-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.category-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.2s ease;
+}
+
+.category-tab sup {
+  font-size: 9.5px;
+  margin-left: 3px;
+  opacity: 0.78;
+}
+
+.category-tab.active {
+  color: #ffffff;
+}
+
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.media-card {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: #1b181e;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  transition: transform 0.3s var(--spring), border-color 0.22s ease;
+}
+
+.media-card:active {
+  transform: scale(0.96);
+}
+
+.media-card img,
+.media-card video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.media-card-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 32px 12px 11px;
+  background: linear-gradient(180deg, transparent 0%, rgba(12, 10, 14, 0.86) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.38s var(--smooth) both;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.glass-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.28);
+  outline: none;
+}
+
+.glass-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.sheet-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 65;
+  background: var(--bg-obsidian);
+  display: flex;
+  flex-direction: column;
+  animation: sheetReveal 0.32s var(--smooth) both;
+}
+
+@keyframes sheetReveal {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.glass-toast {
+  position: absolute;
+  top: calc(var(--safe-top) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 110;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(34, 28, 36, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+  animation: toastPop 0.32s var(--spring) both;
+}
+
+@keyframes toastPop {
+  from { opacity: 0; transform: translate(-50%, -14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}

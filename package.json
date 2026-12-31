@@ -1,0 +1,25 @@
+{
+  "name": "dxp-gallery",
+  "private": true,
+  "version": "1.0.0",
+  "description": "DXP — Liquid Glass Photo & Video Gallery App by Ashen Fernando",
+  "author": "Ashen Fernando",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "cap:sync": "npx cap sync android",
+    "cap:add": "npx cap add android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "lucide-react": "^0.469.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.5"
+  }
+}
