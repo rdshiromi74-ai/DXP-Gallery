@@ -31,9 +31,26 @@ jobs:
       - name: Build web app
         run: npm run build
 
-      - name: Add Android platform (if missing) & sync
+      - name: Add Android platform & inject native MediaStore plugin
         run: |
           if [ ! -d "android" ]; then npx cap add android; fi
+          mkdir -p android/app/src/main/java/com/ashenfernando/dxp
+          cp native-android/DXPMediaPlugin.java android/app/src/main/java/com/ashenfernando/dxp/DXPMediaPlugin.java
+          cp native-android/MainActivity.java android/app/src/main/java/com/ashenfernando/dxp/MainActivity.java
+
+          # Inject Android photo & video permissions into AndroidManifest.xml
+          python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          with open(p, "r") as f: s = f.read()
+          perms = """    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+          <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+          <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+          """
+          if "READ_MEDIA_IMAGES" not in s:
+              s = s.replace("<application", perms + "\n    <application", 1)
+          with open(p, "w") as f: f.write(s)
+          '
+
           npx cap sync android
 
       - name: Build Debug APK

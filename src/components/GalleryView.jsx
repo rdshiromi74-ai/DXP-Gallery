@@ -26,6 +26,7 @@ export default function GalleryView({
   media,
   trashMedia,
   people,
+  initialFilter = 'all',
   onSelectMedia,
   onImportClick,
   onToggleFavorite,
@@ -34,7 +35,7 @@ export default function GalleryView({
   onEmptyTrash,
 }) {
   const [segment, setSegment] = useState('media'); // 'media' | 'albums'
-  const [filter, setFilter] = useState('all'); // 'all' | 'photos' | 'videos' | 'favorites' | 'trash'
+  const [filter, setFilter] = useState(initialFilter); // 'all' | 'photos' | 'videos' | 'favorites' | 'trash'
   const [selectedAlbum, setSelectedAlbum] = useState(null);
 
   const counts = useMemo(
@@ -483,7 +484,7 @@ export default function GalleryView({
                         {item.type === 'video' ? (
                           <video src={item.src} muted playsInline preload="metadata" />
                         ) : (
-                          <img src={item.src} alt={item.name} loading="lazy" />
+                          <img src={item.src} alt={item.name} loading="lazy" decoding="async" />
                         )}
 
                         <div

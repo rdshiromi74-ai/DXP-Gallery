@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Home, Calendar, Users, Settings, Search } from 'lucide-react';
 import SplashScreen from './components/SplashScreen';
+import LiquidNavbar from './components/LiquidNavbar';
 import GalleryView from './components/GalleryView';
 import TimelineView from './components/TimelineView';
 import PeopleView from './components/PeopleView';
@@ -18,17 +18,12 @@ import {
   clearAllPeople,
 } from './utils/mediaStore';
 import { clusterMediaFaces } from './utils/faceDetector';
-
-const NAV_ITEMS = [
-  { id: 'gallery', label: 'Gallery', icon: Home },
-  { id: 'timeline', label: 'Timeline', icon: Calendar },
-  { id: 'people', label: 'People', icon: Users },
-  { id: 'settings', label: 'Settings', icon: Settings },
-];
+import { loadPhoneMediaFromDevice } from './utils/nativeMedia';
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [activeTab, setActiveTab] = useState('gallery');
+  const [galleryInitialFilter, setGalleryInitialFilter] = useState('all');
   const [allMedia, setAllMedia] = useState([]);
   const [people, setPeople] = useState([]);
   const [selectedMedia, setSelectedMedia] = useState(null);
@@ -36,7 +31,7 @@ export default function App() {
   const [showSearch, setShowSearch] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [toast, setToast] = useState(null);
-  const [glassSettings, setGlassSettings] = useState({ blur: 24, glow: 1 });
+  const [glassSettings, setGlassSettings] = useState({ blur: 20, glow: 1 });
   const fileInputRef = useRef(null);
 
   const media = useMemo(() => allMedia.filter((m) => !m.deletedAt), [allMedia]);
@@ -48,15 +43,43 @@ export default function App() {
     window.__dxpToastTimer = setTimeout(() => setToast(null), 2600);
   };
 
+  const syncDeviceGallery = async (existingList = [], silent = true) => {
+    const res = await loadPhoneMediaFromDevice(200);
+    if (!res.native) {
+      if (!silent) notify('Use + button to import photos on web');
+      return existingList;
+    }
+    if (!res.granted) {
+      notify('Allow Photos & Videos permission to load your gallery');
+      return existingList;
+    }
+    if (res.items.length === 0) {
+      if (!silent) notify('No device photos found');
+      return existingList;
+    }
+
+    const existingIds = new Set(existingList.map((x) => x.id));
+    const fresh = res.items.filter((x) => !existingIds.has(x.id));
+    // Keep real device photos at the top and hide placeholder demo items once real phone media exists
+    const nonDemoExisting = existingList.filter((x) => !String(x.id).startsWith('demo-'));
+    const merged = [...fresh, ...nonDemoExisting];
+    merged.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    if (!silent || fresh.length > 0) {
+      notify(`Loaded ${res.items.length} photos & videos from phone`);
+    }
+    return merged;
+  };
+
   useEffect(() => {
     (async () => {
       await seedInitialDemoIfEmpty();
       const kept = await purgeExpiredTrash();
       const ppl = await getAllPeople();
-      setAllMedia(kept);
+      const synced = await syncDeviceGallery(kept, true);
+      setAllMedia(synced);
       setPeople(ppl);
-      // Auto-detect faces silently on startup
-      runFaceScan(kept.filter((m) => !m.deletedAt), ppl, true);
+      // Auto-detect faces silently
+      runFaceScan(synced.filter((m) => !m.deletedAt), ppl, true);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -118,8 +141,10 @@ export default function App() {
   const runFaceScan = async (targetMedia, targetPeople, silent = true) => {
     setScanning(true);
     try {
+      const localOnly = targetMedia.filter((m) => !m.isDeviceMedia).slice(0, 30);
+      if (!localOnly.length) return;
       const { people: updatedPeople, updatedMedia, facesDetectedTotal } = await clusterMediaFaces(
-        targetMedia,
+        localOnly,
         targetPeople
       );
       for (const p of updatedPeople) await savePerson(p);
@@ -140,7 +165,7 @@ export default function App() {
     const target = allMedia.find((m) => m.id === id);
     if (!target) return;
     const updated = { ...target, favorite: !target.favorite };
-    await saveMediaItem(updated);
+    if (!updated.isDeviceMedia) await saveMediaItem(updated);
     setAllMedia((prev) => prev.map((m) => (m.id === id ? updated : m)));
     if (selectedMedia?.id === id) setSelectedMedia(updated);
     notify(updated.favorite ? 'Saved to Favorites' : 'Removed from Saved');
@@ -200,6 +225,7 @@ export default function App() {
       dateKey: now.toISOString().slice(0, 10),
       year: String(now.getFullYear()),
       edited: true,
+      isDeviceMedia: false,
     };
     await saveMediaItem(copy);
     setAllMedia((prev) => [copy, ...prev]);
@@ -209,7 +235,7 @@ export default function App() {
   };
 
   const handleOverwrite = async (orig, editedDataUrl) => {
-    const updated = { ...orig, src: editedDataUrl, mimeType: 'image/png', edited: true };
+    const updated = { ...orig, src: editedDataUrl, mimeType: 'image/png', edited: true, isDeviceMedia: false };
     await saveMediaItem(updated);
     setAllMedia((prev) => prev.map((m) => (m.id === orig.id ? updated : m)));
     setEditingMedia(null);
@@ -227,7 +253,9 @@ export default function App() {
   };
 
   const handleResetDemo = async () => {
-    for (const m of allMedia) await deleteMediaItem(m.id);
+    for (const m of allMedia) {
+      if (!m.isDeviceMedia) await deleteMediaItem(m.id);
+    }
     await clearAllPeople();
     const items = await seedInitialDemoIfEmpty();
     const ppl = await getAllPeople();
@@ -236,12 +264,9 @@ export default function App() {
     notify('Gallery reset to defaults');
   };
 
-  const activeNavIndex = NAV_ITEMS.findIndex((n) => n.id === activeTab);
-
   return (
     <div className="app-viewport">
       <div className="phone-shell">
-        {/* Ambient right-side warm rose glow matching Screen 3 */}
         <div className="ambient-layer">
           {activeTab === 'timeline' && <div className="ambient-orb orb-timeline" />}
           <div className="ambient-orb orb-soft" />
@@ -256,12 +281,17 @@ export default function App() {
           onChange={handleFilesSelected}
         />
 
-        <main className="stage-scroll">
+        <main
+          className="stage-scroll"
+          style={activeTab === 'settings' ? { padding: 0, overflow: 'hidden' } : undefined}
+        >
           {activeTab === 'gallery' && (
             <GalleryView
+              key={galleryInitialFilter}
               media={media}
               trashMedia={trashMedia}
               people={people}
+              initialFilter={galleryInitialFilter}
               onSelectMedia={setSelectedMedia}
               onImportClick={handleImportClick}
               onToggleFavorite={handleToggleFavorite}
@@ -293,43 +323,25 @@ export default function App() {
               people={people}
               glassSettings={glassSettings}
               onUpdateGlass={setGlassSettings}
+              onSyncPhoneGallery={async () => {
+                const synced = await syncDeviceGallery(allMedia, false);
+                setAllMedia(synced);
+              }}
+              onOpenGalleryFilter={(f) => {
+                setGalleryInitialFilter(f);
+                setActiveTab('gallery');
+              }}
               onResetDemo={handleResetDemo}
             />
           )}
         </main>
 
-        {/* Floating Pastel Pink Frosted Pill Nav + Detached Search Orb */}
-        <nav className="bottom-nav-dock" aria-label="Primary Navigation">
-          <div className="liquid-nav-pill">
-            <div
-              className="nav-lens-indicator"
-              style={{ transform: `translateX(${activeNavIndex * 100}%)` }}
-            />
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  className={`nav-item-btn ${active ? 'active' : ''}`}
-                  onClick={() => setActiveTab(item.id)}
-                  aria-label={item.label}
-                  title={item.label}
-                >
-                  <Icon size={21} strokeWidth={active ? 2.3 : 1.9} />
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            className="nav-search-orb"
-            onClick={() => setShowSearch(true)}
-            aria-label="Search Gallery"
-          >
-            <Search size={21} strokeWidth={2.1} />
-          </button>
-        </nav>
+        {/* Water-like Liquid Glass Draggable Navbar */}
+        <LiquidNavbar
+          activeTab={activeTab}
+          onChangeTab={setActiveTab}
+          onSearchClick={() => setShowSearch(true)}
+        />
 
         {showSearch && (
           <SearchOverlay
